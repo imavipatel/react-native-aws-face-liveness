@@ -1,7 +1,18 @@
 import { TurboModuleRegistry, type TurboModule } from 'react-native';
 
 export interface Spec extends TurboModule {
-  multiply(a: number, b: number): number;
+  setAwsAuthCredentials(
+    accessKeyId: string,
+    secretAccessKey: string,
+    sessionToken: string,
+    expiration: number
+  ): Promise<boolean>;
+
+  clearAwsAuthCredentials(): void;
+
+  start(sessionId: string, region: string): Promise<string>;
+
+  cancel(): Promise<void>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('AwsFaceLiveness');
