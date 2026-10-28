@@ -1,3 +1,15 @@
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.0"
+  }
+}
+
 ext.AwsFaceLiveness = [
   minSdkVersion: 24,
   compileSdkVersion: 36
@@ -11,14 +23,13 @@ ext.getExtOrDefault = { prop ->
   return AwsFaceLiveness[prop]
 }
 
-
 apply plugin: "com.android.library"
 
 if (project.extensions.findByName("kotlin") == null) {
   apply plugin: "kotlin-android"
 }
 
-
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
 apply plugin: "com.facebook.react"
 
 android {
@@ -29,8 +40,31 @@ android {
   defaultConfig {
     minSdkVersion getExtOrDefault("minSdkVersion")
   }
+
+  compileOptions {
+    coreLibraryDesugaringEnabled true
+    sourceCompatibility JavaVersion.VERSION_1_8
+    targetCompatibility JavaVersion.VERSION_1_8
+  }
+
+  buildFeatures {
+    compose true
+  }
 }
 
 dependencies {
   implementation "com.facebook.react:react-android"
+
+  // AWS Amplify Face Liveness UI
+  implementation "com.amplifyframework.ui:liveness:1.10.0"
+
+  // Jetpack Compose
+  implementation platform("androidx.compose:compose-bom:2025.10.00")
+  implementation "androidx.compose.runtime:runtime"
+  implementation "androidx.compose.ui:ui"
+  implementation "androidx.compose.material3:material3"
+  implementation "androidx.activity:activity-compose:1.10.1"
+
+  // Java API desugaring
+  coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }

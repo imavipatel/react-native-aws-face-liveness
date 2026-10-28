@@ -7,6 +7,7 @@ import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 
 class AwsFaceLivenessPackage : BaseReactPackage() {
+
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
     return if (name == AwsFaceLivenessModule.NAME) {
       AwsFaceLivenessModule(reactContext)
@@ -17,14 +18,15 @@ class AwsFaceLivenessPackage : BaseReactPackage() {
 
   override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
     mapOf(
-      AwsFaceLivenessModule.NAME to ReactModuleInfo(
-        name = AwsFaceLivenessModule.NAME,
-        className = AwsFaceLivenessModule.NAME,
-        canOverrideExistingModule = false,
-        needsEagerInit = false,
-        isCxxModule = false,
-        isTurboModule = true
-      )
+            AwsFaceLivenessModule.NAME to
+                    ReactModuleInfo(
+                            name = AwsFaceLivenessModule.NAME,
+                            className = AwsFaceLivenessModule::class.java.name,
+                            canOverrideExistingModule = false,
+                            needsEagerInit = false,
+                            isCxxModule = false,
+                            isTurboModule = true
+                    )
     )
   }
 }

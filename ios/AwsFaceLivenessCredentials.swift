@@ -13,15 +13,17 @@ enum AwsFaceLivenessCredentialError: LocalizedError {
         switch self {
         case .credentialsUnavailable:
             return "Temporary AWS credentials are unavailable."
+
         case .credentialsExpiring:
-            return "Temporary AWS credentials are expired or close to expiry."
+            return "Temporary AWS credentials are expired or expire within 60 seconds."
+
         case .invalidExpirationTimestamp:
-            return "Credential expiration must be a valid Unix timestamp in milliseconds."
+            return "Expiration must be a valid Unix timestamp in milliseconds."
         }
     }
 }
 
-// MARK: - Temporary Credentials
+// MARK: - AWS Temporary Credentials
 
 struct AwsFaceLivenessTemporaryCredentials: AWSTemporaryCredentials {
     let accessKeyId: String
@@ -34,16 +36,30 @@ struct AwsFaceLivenessTemporaryCredentials: AWSTemporaryCredentials {
     }
 }
 
-// MARK: - In-Memory Credential Manager
+// MARK: - Credential Manager
 
-final class AwsFaceLivenessCredentialManager {
-    static let shared = AwsFaceLivenessCredentialManager()
+@objc(AwsFaceLivenessCredentialManager)
+final class AwsFaceLivenessCredentialManager: NSObject {
+
+    @objc static let shared = AwsFaceLivenessCredentialManager()
 
     private let lock = NSLock()
     private var activeCredentials: AwsFaceLivenessTemporaryCredentials?
 
-    private init() {}
+    private override init() {
+        super.init()
+    }
 
+    /// Validates and stores temporary credentials in memory.
+    ///
+    /// expirationMilliseconds must be Unix time in milliseconds.
+    @objc(
+        updateCredentialsWithAccessKeyId:
+        secretAccessKey:
+        sessionToken:
+        expirationMilliseconds:
+        error:
+    )
     func updateCredentials(
         accessKeyId: String,
         secretAccessKey: String,
@@ -58,12 +74,14 @@ final class AwsFaceLivenessCredentialManager {
             throw AwsFaceLivenessCredentialError.credentialsUnavailable
         }
 
-        guard expirationMilliseconds.isFinite,
-              expirationMilliseconds > 0 else {
+        guard
+            expirationMilliseconds.isFinite,
+            expirationMilliseconds > 0
+        else {
             throw AwsFaceLivenessCredentialError.invalidExpirationTimestamp
         }
 
-        let expiryDate = Date(
+        let expirationDate = Date(
             timeIntervalSince1970: expirationMilliseconds / 1_000
         )
 
@@ -71,7 +89,7 @@ final class AwsFaceLivenessCredentialManager {
             accessKeyId: accessKeyId,
             secretAccessKey: secretAccessKey,
             sessionToken: sessionToken,
-            expiration: expiryDate
+            expiration: expirationDate
         )
 
         guard newCredentials.isValidForLiveness else {
@@ -84,6 +102,7 @@ final class AwsFaceLivenessCredentialManager {
         activeCredentials = newCredentials
     }
 
+    /// Returns the active credentials if they remain valid.
     func currentCredentials() throws -> AwsFaceLivenessTemporaryCredentials {
         lock.lock()
         defer { lock.unlock() }
@@ -100,6 +119,8 @@ final class AwsFaceLivenessCredentialManager {
         return credentials
     }
 
+    /// Clears the stored credentials.
+    @objc(resetCredentials)
     func resetCredentials() {
         lock.lock()
         defer { lock.unlock() }
@@ -108,9 +129,10 @@ final class AwsFaceLivenessCredentialManager {
     }
 }
 
-// MARK: - AWS SDK Provider
+// MARK: - AWS Credentials Provider
 
 struct AwsFaceLivenessCredentialProvider: AWSCredentialsProvider {
+
     func fetchAWSCredentials() async throws -> AWSCredentials {
         try AwsFaceLivenessCredentialManager.shared.currentCredentials()
     }

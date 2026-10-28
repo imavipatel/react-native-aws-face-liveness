@@ -10,6 +10,7 @@ struct AwsFaceLivenessContainerView: View {
     let onCancel: () -> Void
 
     @State private var isPresented = true
+    @State private var didFinish = false
 
     var body: some View {
         Group {
@@ -21,24 +22,37 @@ struct AwsFaceLivenessContainerView: View {
                     disableStartView: false,
                     challengeOptions: ChallengeOptions(),
                     isPresented: $isPresented,
-                    onCompletion: { result in
-                        switch result {
-                        case .success:
-                            onComplete()
-
-                        case .failure(let error):
-                            onError(error)
-                        }
-                    }
+                    onCompletion: handleCompletion
                 )
             } else {
                 Color.clear
             }
         }
         .onChange(of: isPresented) { presented in
-            if !presented {
-                onCancel()
+            guard !presented, !didFinish else {
+                return
             }
+
+            didFinish = true
+            onCancel()
+        }
+    }
+
+    private func handleCompletion(
+        _ result: Result<Void, Error>
+    ) {
+        guard !didFinish else {
+            return
+        }
+
+        didFinish = true
+
+        switch result {
+        case .success:
+            onComplete()
+
+        case .failure(let error):
+            onError(error)
         }
     }
 }

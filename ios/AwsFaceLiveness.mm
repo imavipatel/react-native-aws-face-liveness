@@ -1,16 +1,10 @@
 
 #import "AwsFaceLiveness.h"
-
-@interface AwsFaceLiveness ()
-
-@property(nonatomic, copy, nullable) NSString *accessKeyId;
-@property(nonatomic, copy, nullable) NSString *secretAccessKey;
-@property(nonatomic, copy, nullable) NSString *sessionToken;
-@property(nonatomic, assign) double credentialExpiration;
-
-@end
+#import "AwsFaceLiveness-Swift.h"
 
 @implementation AwsFaceLiveness
+
+// MARK: - Store temporary credentials
 
 - (void)setAwsAuthCredentials:(NSString *)accessKeyId
               secretAccessKey:(NSString *)secretAccessKey
@@ -19,32 +13,35 @@
                       resolve:(RCTPromiseResolveBlock)resolve
                        reject:(RCTPromiseRejectBlock)reject
 {
-  double nowMilliseconds = [[NSDate date] timeIntervalSince1970] * 1000.0;
+  NSError *error = nil;
 
-  if (accessKeyId.length == 0 ||
-      secretAccessKey.length == 0 ||
-      sessionToken.length == 0 ||
-      !isfinite(expiration) ||
-      expiration <= nowMilliseconds) {
-    resolve(@NO);
+  [[AwsFaceLivenessCredentialManager shared]
+      updateCredentialsWithAccessKeyId:accessKeyId
+      secretAccessKey:secretAccessKey
+      sessionToken:sessionToken
+      expirationMilliseconds:expiration
+      error:&error];
+
+  if (error != nil) {
+    reject(
+      @"INVALID_CREDENTIALS",
+      error.localizedDescription,
+      error
+    );
     return;
   }
-
-  self.accessKeyId = accessKeyId;
-  self.secretAccessKey = secretAccessKey;
-  self.sessionToken = sessionToken;
-  self.credentialExpiration = expiration;
 
   resolve(@YES);
 }
 
+// MARK: - Clear credentials
+
 - (void)clearAwsAuthCredentials
 {
-  self.accessKeyId = nil;
-  self.secretAccessKey = nil;
-  self.sessionToken = nil;
-  self.credentialExpiration = 0;
+  [[AwsFaceLivenessCredentialManager shared] resetCredentials];
 }
+
+// MARK: - Start liveness
 
 - (void)start:(NSString *)sessionId
        region:(NSString *)region
@@ -60,42 +57,26 @@
     return;
   }
 
-  if (self.accessKeyId.length == 0 ||
-      self.secretAccessKey.length == 0 ||
-      self.sessionToken.length == 0) {
-    reject(
-      @"INVALID_CREDENTIALS",
-      @"Set temporary AWS credentials before starting liveness.",
-      nil
-    );
-    return;
-  }
-
-  double nowMilliseconds = [[NSDate date] timeIntervalSince1970] * 1000.0;
-  if (self.credentialExpiration <= nowMilliseconds) {
-    [self clearAwsAuthCredentials];
-    reject(
-      @"CREDENTIALS_EXPIRED",
-      @"Temporary AWS credentials have expired.",
-      nil
-    );
-    return;
-  }
-
-  // TODO: Launch the AWS Face Liveness UI and resolve with its result.
-  reject(
-    @"SDK_NOT_IMPLEMENTED",
-    @"AWS Face Liveness SDK has not been integrated yet.",
-    nil
-  );
+  [AwsFaceLivenessPresenter
+      startWithSessionId:sessionId
+      region:region
+      resolve:resolve
+      reject:reject];
 }
+
+// MARK: - Cancel liveness
 
 - (void)cancel:(RCTPromiseResolveBlock)resolve
         reject:(RCTPromiseRejectBlock)reject
 {
-  // TODO: Cancel the active AWS Face Liveness session.
+  [AwsFaceLivenessPresenter cancel];
+
+  // The presenter must reject the pending start Promise with
+  // USER_CANCELLED. This Promise belongs to cancel() itself.
   resolve(nil);
 }
+
+// MARK: - TurboModule
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params
