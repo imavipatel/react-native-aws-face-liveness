@@ -39,7 +39,7 @@ struct AwsFaceLivenessContainerView: View {
     }
 
     private func handleCompletion(
-        _ result: Result<Void, Error>
+        _ result: Result<Void, FaceLivenessDetectionError>
     ) {
         guard !didFinish else {
             return

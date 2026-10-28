@@ -5,17 +5,14 @@ import SwiftUI
 import UIKit
 
 @objc(AwsFaceLivenessPresenter)
-final class AwsFaceLivenessPresenter: NSObject {
-
+public final class AwsFaceLivenessPresenter: NSObject {
     private static var hostingController: UIHostingController<AnyView>?
     private static var pendingResolve: RCTPromiseResolveBlock?
     private static var pendingReject: RCTPromiseRejectBlock?
-    private static var sessionId: String?
-
-    // MARK: - Start Liveness
+    private static var activeSessionId: String?
 
     @objc(startWithSessionId:region:resolve:reject:)
-    static func start(
+    public static func start(
         sessionId: String,
         region: String,
         resolve: @escaping RCTPromiseResolveBlock,
@@ -23,23 +20,14 @@ final class AwsFaceLivenessPresenter: NSObject {
     ) {
         DispatchQueue.main.async {
             guard hostingController == nil else {
-                reject(
-                    "BUSY",
-                    "A face liveness session is already active.",
-                    nil
-                )
+                reject("BUSY", "A face liveness session is already active.", nil)
                 return
             }
 
             do {
-                _ = try AwsFaceLivenessCredentialManager.shared
-                    .currentCredentials()
+                _ = try AwsFaceLivenessCredentialManager.shared.currentCredentials()
             } catch {
-                reject(
-                    "INVALID_CREDENTIALS",
-                    error.localizedDescription,
-                    error
-                )
+                reject("INVALID_CREDENTIALS", error.localizedDescription, error as NSError)
                 return
             }
 
@@ -52,7 +40,7 @@ final class AwsFaceLivenessPresenter: NSObject {
                 return
             }
 
-            self.sessionId = sessionId
+            activeSessionId = sessionId
             pendingResolve = resolve
             pendingReject = reject
 
@@ -63,6 +51,8 @@ final class AwsFaceLivenessPresenter: NSObject {
                     finishSuccessfully()
                 },
                 onError: { error in
+                    print("[AwsFaceLiveness] SDK error: \(error)")
+                    print("[AwsFaceLiveness] Error details: \(error.localizedDescription)")
                     finishWithError(
                         code: "SDK_ERROR",
                         message: error.localizedDescription,
@@ -78,10 +68,7 @@ final class AwsFaceLivenessPresenter: NSObject {
                 }
             )
 
-            let controller = UIHostingController(
-                rootView: AnyView(view)
-            )
-
+            let controller = UIHostingController(rootView: AnyView(view))
             controller.modalPresentationStyle = .fullScreen
             hostingController = controller
 
@@ -89,11 +76,15 @@ final class AwsFaceLivenessPresenter: NSObject {
         }
     }
 
-    // MARK: - Cancel Liveness
-
     @objc(cancel)
-    static func cancel() {
+    public static func cancel() {
         DispatchQueue.main.async {
+            guard pendingReject != nil else {
+                hostingController?.dismiss(animated: true)
+                clearPendingSession()
+                return
+            }
+
             finishWithError(
                 code: "USER_CANCELLED",
                 message: "Face liveness was cancelled.",
@@ -102,11 +93,9 @@ final class AwsFaceLivenessPresenter: NSObject {
         }
     }
 
-    // MARK: - Completion
-
     private static func finishSuccessfully() {
         DispatchQueue.main.async {
-            guard let sessionId else {
+            guard let sessionId = activeSessionId else {
                 finishWithError(
                     code: "SESSION_ERROR",
                     message: "The active session ID is unavailable.",
@@ -121,9 +110,7 @@ final class AwsFaceLivenessPresenter: NSObject {
             ]
 
             guard
-                let data = try? JSONSerialization.data(
-                    withJSONObject: result
-                ),
+                let data = try? JSONSerialization.data(withJSONObject: result),
                 let json = String(data: data, encoding: .utf8)
             else {
                 finishWithError(
@@ -135,10 +122,17 @@ final class AwsFaceLivenessPresenter: NSObject {
             }
 
             let resolve = pendingResolve
+            let controller = hostingController
 
             clearPendingSession()
 
-            resolve?(json)
+            controller?.dismiss(animated: true) {
+                resolve?(json)
+            }
+
+            if controller == nil {
+                resolve?(json)
+            }
         }
     }
 
@@ -153,11 +147,14 @@ final class AwsFaceLivenessPresenter: NSObject {
 
             clearPendingSession()
 
+            let nsError = error as NSError?
             if let controller, controller.presentingViewController != nil {
-                controller.dismiss(animated: true)
+                controller.dismiss(animated: true) {
+                    reject?(code, message, nsError)
+                }
+            } else {
+                reject?(code, message, nsError)
             }
-
-            reject?(code, message, error)
         }
     }
 
@@ -165,20 +162,17 @@ final class AwsFaceLivenessPresenter: NSObject {
         hostingController = nil
         pendingResolve = nil
         pendingReject = nil
-        sessionId = nil
+        activeSessionId = nil
     }
-
-    // MARK: - View Controller Lookup
 
     private static func topViewController(
         from controller: UIViewController? = UIApplication.shared
             .connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap { $0.windows }
-            .first { $0.isKeyWindow }?
+            .first(where: { $0.isKeyWindow })?
             .rootViewController
     ) -> UIViewController? {
-
         if let presented = controller?.presentedViewController {
             return topViewController(from: presented)
         }

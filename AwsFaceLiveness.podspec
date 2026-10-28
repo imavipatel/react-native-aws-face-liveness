@@ -1,7 +1,9 @@
 
 require "json"
 
-package = JSON.parse(File.read(File.join(__dir__, "package.json")))
+package = JSON.parse(
+  File.read(File.join(__dir__, "package.json"))
+)
 
 Pod::Spec.new do |s|
   s.name         = "AwsFaceLiveness"
@@ -13,15 +15,15 @@ Pod::Spec.new do |s|
 
   s.platforms    = { :ios => "15.1" }
 
-  s.source       = {
+  s.source = {
     :git => "https://github.com/imavipatel/react-native-aws-face-liveness.git",
     :tag => "v#{s.version}"
   }
 
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
   s.private_header_files = "ios/**/*.h"
+  s.swift_version = "5.9"
 
-  # AWS Amplify UI Face Liveness Swift Package
   spm_dependency(
     s,
     url: "https://github.com/aws-amplify/amplify-ui-swift-liveness",

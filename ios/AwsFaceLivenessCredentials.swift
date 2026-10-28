@@ -2,8 +2,6 @@
 import AWSPluginsCore
 import Foundation
 
-// MARK: - Credential Errors
-
 enum AwsFaceLivenessCredentialError: LocalizedError {
     case credentialsUnavailable
     case credentialsExpiring
@@ -13,17 +11,13 @@ enum AwsFaceLivenessCredentialError: LocalizedError {
         switch self {
         case .credentialsUnavailable:
             return "Temporary AWS credentials are unavailable."
-
         case .credentialsExpiring:
             return "Temporary AWS credentials are expired or expire within 60 seconds."
-
         case .invalidExpirationTimestamp:
             return "Expiration must be a valid Unix timestamp in milliseconds."
         }
     }
 }
-
-// MARK: - AWS Temporary Credentials
 
 struct AwsFaceLivenessTemporaryCredentials: AWSTemporaryCredentials {
     let accessKeyId: String
@@ -36,12 +30,9 @@ struct AwsFaceLivenessTemporaryCredentials: AWSTemporaryCredentials {
     }
 }
 
-// MARK: - Credential Manager
-
 @objc(AwsFaceLivenessCredentialManager)
-final class AwsFaceLivenessCredentialManager: NSObject {
-
-    @objc static let shared = AwsFaceLivenessCredentialManager()
+public final class AwsFaceLivenessCredentialManager: NSObject {
+    @objc public static let shared = AwsFaceLivenessCredentialManager()
 
     private let lock = NSLock()
     private var activeCredentials: AwsFaceLivenessTemporaryCredentials?
@@ -50,9 +41,6 @@ final class AwsFaceLivenessCredentialManager: NSObject {
         super.init()
     }
 
-    /// Validates and stores temporary credentials in memory.
-    ///
-    /// expirationMilliseconds must be Unix time in milliseconds.
     @objc(
         updateCredentialsWithAccessKeyId:
         secretAccessKey:
@@ -60,49 +48,50 @@ final class AwsFaceLivenessCredentialManager: NSObject {
         expirationMilliseconds:
         error:
     )
-    func updateCredentials(
+    public func updateCredentials(
         accessKeyId: String,
         secretAccessKey: String,
         sessionToken: String,
-        expirationMilliseconds: Double
-    ) throws {
-        guard
-            !accessKeyId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-            !secretAccessKey.isEmpty,
-            !sessionToken.isEmpty
-        else {
-            throw AwsFaceLivenessCredentialError.credentialsUnavailable
+        expirationMilliseconds: Double,
+        error: NSErrorPointer
+    ) {
+        do {
+            guard
+                !accessKeyId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                !secretAccessKey.isEmpty,
+                !sessionToken.isEmpty
+            else {
+                throw AwsFaceLivenessCredentialError.credentialsUnavailable
+            }
+
+            guard expirationMilliseconds.isFinite,
+                  expirationMilliseconds > 0 else {
+                throw AwsFaceLivenessCredentialError.invalidExpirationTimestamp
+            }
+
+            let expirationDate = Date(
+                timeIntervalSince1970: expirationMilliseconds / 1_000
+            )
+
+            let credentials = AwsFaceLivenessTemporaryCredentials(
+                accessKeyId: accessKeyId,
+                secretAccessKey: secretAccessKey,
+                sessionToken: sessionToken,
+                expiration: expirationDate
+            )
+
+            guard credentials.isValidForLiveness else {
+                throw AwsFaceLivenessCredentialError.credentialsExpiring
+            }
+
+            lock.lock()
+            activeCredentials = credentials
+            lock.unlock()
+        } catch let caughtError {
+            error?.pointee = caughtError as NSError
         }
-
-        guard
-            expirationMilliseconds.isFinite,
-            expirationMilliseconds > 0
-        else {
-            throw AwsFaceLivenessCredentialError.invalidExpirationTimestamp
-        }
-
-        let expirationDate = Date(
-            timeIntervalSince1970: expirationMilliseconds / 1_000
-        )
-
-        let newCredentials = AwsFaceLivenessTemporaryCredentials(
-            accessKeyId: accessKeyId,
-            secretAccessKey: secretAccessKey,
-            sessionToken: sessionToken,
-            expiration: expirationDate
-        )
-
-        guard newCredentials.isValidForLiveness else {
-            throw AwsFaceLivenessCredentialError.credentialsExpiring
-        }
-
-        lock.lock()
-        defer { lock.unlock() }
-
-        activeCredentials = newCredentials
     }
 
-    /// Returns the active credentials if they remain valid.
     func currentCredentials() throws -> AwsFaceLivenessTemporaryCredentials {
         lock.lock()
         defer { lock.unlock() }
@@ -119,20 +108,22 @@ final class AwsFaceLivenessCredentialManager: NSObject {
         return credentials
     }
 
-    /// Clears the stored credentials.
     @objc(resetCredentials)
-    func resetCredentials() {
+    public func resetCredentials() {
         lock.lock()
-        defer { lock.unlock() }
-
         activeCredentials = nil
+        lock.unlock()
+    }
+    
+    private func errorPointerAssign(
+        _ caughtError: Error,
+        to errorPointer: NSErrorPointer
+    ) {
+        errorPointer?.pointee = caughtError as NSError
     }
 }
 
-// MARK: - AWS Credentials Provider
-
 struct AwsFaceLivenessCredentialProvider: AWSCredentialsProvider {
-
     func fetchAWSCredentials() async throws -> AWSCredentials {
         try AwsFaceLivenessCredentialManager.shared.currentCredentials()
     }
