@@ -10,7 +10,11 @@ export interface Spec extends TurboModule {
 
   clearAwsAuthCredentials(): void;
 
-  start(sessionId: string, region: string): Promise<string>;
+  start(
+    sessionId: string,
+    region: string,
+    disableStartView: boolean
+  ): Promise<string>;
 
   cancel(): Promise<void>;
 }

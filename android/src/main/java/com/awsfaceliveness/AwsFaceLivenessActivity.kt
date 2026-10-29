@@ -15,6 +15,7 @@ internal class AwsFaceLivenessActivity : ComponentActivity() {
 
     private var sessionId: String = ""
     private var region: String = ""
+    private var disableStartView: Boolean = false
     private var finished = false
 
     private val cameraPermissionLauncher =
@@ -34,6 +35,7 @@ internal class AwsFaceLivenessActivity : ComponentActivity() {
 
         sessionId = intent.getStringExtra(EXTRA_SESSION_ID).orEmpty()
         region = intent.getStringExtra(EXTRA_REGION).orEmpty()
+        disableStartView = intent.getBooleanExtra(EXTRA_DISABLE_START_VIEW, false)
 
         AwsFaceLivenessSessionManager.attachActivity(this)
 
@@ -76,6 +78,7 @@ internal class AwsFaceLivenessActivity : ComponentActivity() {
                 FaceLivenessDetector(
                         sessionId = sessionId,
                         region = region,
+                        disableStartView = disableStartView,
                         credentialsProvider = AwsFaceLivenessCredentialsProvider(),
                         onComplete = {
                             if (!finished) {
@@ -117,5 +120,7 @@ internal class AwsFaceLivenessActivity : ComponentActivity() {
         const val EXTRA_SESSION_ID = "com.awsfaceliveness.SESSION_ID"
 
         const val EXTRA_REGION = "com.awsfaceliveness.REGION"
+
+        const val EXTRA_DISABLE_START_VIEW = "com.awsfaceliveness.DISABLE_START_VIEW"
     }
 }

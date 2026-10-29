@@ -49,7 +49,8 @@ export async function startLiveness(
 
   const rawResult = await NativeAwsFaceLiveness.start(
     config.sessionId,
-    config.region
+    config.region,
+    config.disableStartView ?? false
   );
 
   try {

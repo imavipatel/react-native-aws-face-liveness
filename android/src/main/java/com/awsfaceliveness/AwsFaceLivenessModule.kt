@@ -33,7 +33,12 @@ class AwsFaceLivenessModule(reactContext: ReactApplicationContext) :
     AwsFaceLivenessCredentials.clear()
   }
 
-  override fun start(sessionId: String, region: String, promise: Promise) {
+  override fun start(
+          sessionId: String,
+          region: String,
+          disableStartView: Boolean,
+          promise: Promise
+  ) {
     if (sessionId.isBlank() || region.isBlank()) {
       promise.reject("INVALID_CONFIGURATION", "Session ID and AWS region are required.")
       return
@@ -57,6 +62,7 @@ class AwsFaceLivenessModule(reactContext: ReactApplicationContext) :
                 Intent(reactApplicationContext, AwsFaceLivenessActivity::class.java).apply {
                   putExtra(AwsFaceLivenessActivity.EXTRA_SESSION_ID, sessionId)
                   putExtra(AwsFaceLivenessActivity.EXTRA_REGION, region)
+                  putExtra(AwsFaceLivenessActivity.EXTRA_DISABLE_START_VIEW, disableStartView)
                 }
 
         val currentActivity = reactApplicationContext.currentActivity

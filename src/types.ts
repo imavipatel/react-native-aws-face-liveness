@@ -10,6 +10,7 @@ export interface AuthCredentials {
 export interface AwsFaceLivenessConfig {
   sessionId: string;
   region: string;
+  disableStartView?: boolean;
 }
 
 export interface AwsFaceLivenessResult {

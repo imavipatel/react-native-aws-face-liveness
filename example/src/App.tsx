@@ -41,6 +41,7 @@ function App() {
       const result = await startLiveness({
         sessionId: 'YOUR_BACKEND_SESSION_ID',
         region: 'ap-south-1',
+        disableStartView: true,
       });
 
       setStatus(`Liveness UI completed: ${result.completed}`);
