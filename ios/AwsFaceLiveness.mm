@@ -4,6 +4,8 @@
 
 @implementation AwsFaceLiveness
 
+#pragma mark - Store temporary credentials
+
 - (void)setAwsAuthCredentials:(NSString *)accessKeyId
               secretAccessKey:(NSString *)secretAccessKey
                  sessionToken:(NSString *)sessionToken
@@ -28,13 +30,18 @@
     resolve(@YES);
 }
 
+#pragma mark - Clear temporary credentials
+
 - (void)clearAwsAuthCredentials
 {
     [[AwsFaceLivenessCredentialManager shared] resetCredentials];
 }
 
+#pragma mark - Start face liveness
+
 - (void)start:(NSString *)sessionId
         region:(NSString *)region
+        disableStartView:(BOOL)disableStartView
        resolve:(RCTPromiseResolveBlock)resolve
         reject:(RCTPromiseRejectBlock)reject
 {
@@ -50,9 +57,12 @@
     [AwsFaceLivenessPresenter
         startWithSessionId:sessionId
         region:region
+        disableStartView:disableStartView
         resolve:resolve
         reject:reject];
 }
+
+#pragma mark - Cancel face liveness
 
 - (void)cancel:(RCTPromiseResolveBlock)resolve
         reject:(RCTPromiseRejectBlock)reject
@@ -60,6 +70,8 @@
     [AwsFaceLivenessPresenter cancel];
     resolve(nil);
 }
+
+#pragma mark - TurboModule
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
     (const facebook::react::ObjCTurboModule::InitParams &)params

@@ -5,6 +5,7 @@ import SwiftUI
 struct AwsFaceLivenessContainerView: View {
     let sessionId: String
     let region: String
+    let disableStartView: Bool
     let onComplete: () -> Void
     let onError: (Error) -> Void
     let onCancel: () -> Void
@@ -19,7 +20,7 @@ struct AwsFaceLivenessContainerView: View {
                     sessionID: sessionId,
                     credentialsProvider: AwsFaceLivenessCredentialProvider(),
                     region: region,
-                    disableStartView: false,
+                    disableStartView: disableStartView,
                     challengeOptions: ChallengeOptions(),
                     isPresented: $isPresented,
                     onCompletion: handleCompletion

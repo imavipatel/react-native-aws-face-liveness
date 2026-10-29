@@ -11,10 +11,11 @@ public final class AwsFaceLivenessPresenter: NSObject {
     private static var pendingReject: RCTPromiseRejectBlock?
     private static var activeSessionId: String?
 
-    @objc(startWithSessionId:region:resolve:reject:)
+    @objc(startWithSessionId:region:disableStartView:resolve:reject:)
     public static func start(
         sessionId: String,
         region: String,
+        disableStartView: Bool,
         resolve: @escaping RCTPromiseResolveBlock,
         reject: @escaping RCTPromiseRejectBlock
     ) {
@@ -27,7 +28,11 @@ public final class AwsFaceLivenessPresenter: NSObject {
             do {
                 _ = try AwsFaceLivenessCredentialManager.shared.currentCredentials()
             } catch {
-                reject("INVALID_CREDENTIALS", error.localizedDescription, error as NSError)
+                reject(
+                    "INVALID_CREDENTIALS",
+                    error.localizedDescription,
+                    error as NSError
+                )
                 return
             }
 
@@ -47,6 +52,7 @@ public final class AwsFaceLivenessPresenter: NSObject {
             let view = AwsFaceLivenessContainerView(
                 sessionId: sessionId,
                 region: region,
+                disableStartView: disableStartView,
                 onComplete: {
                     finishSuccessfully()
                 },
@@ -126,11 +132,11 @@ public final class AwsFaceLivenessPresenter: NSObject {
 
             clearPendingSession()
 
-            controller?.dismiss(animated: true) {
-                resolve?(json)
-            }
-
-            if controller == nil {
+            if let controller {
+                controller.dismiss(animated: true) {
+                    resolve?(json)
+                }
+            } else {
                 resolve?(json)
             }
         }
