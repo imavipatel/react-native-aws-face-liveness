@@ -1,0 +1,8 @@
+<resources>
+    <style
+        name="FaceLivenessNoActionBarTheme"
+        parent="@android:style/Theme.Material.Light.NoActionBar">
+
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

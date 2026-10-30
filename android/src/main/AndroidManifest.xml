@@ -6,7 +6,8 @@
         <activity
             android:name="com.awsfaceliveness.AwsFaceLivenessActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:theme="@style/FaceLivenessNoActionBarTheme" />
     </application>
 
 </manifest>
