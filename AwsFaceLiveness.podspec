@@ -24,15 +24,28 @@ Pod::Spec.new do |s|
   s.private_header_files = "ios/**/*.h"
   s.swift_version = "5.9"
 
-  spm_dependency(
-    s,
-    url: "https://github.com/aws-amplify/amplify-ui-swift-liveness",
-    requirement: {
-      kind: "upToNextMajorVersion",
-      minimumVersion: "1.4.5"
-    },
-    products: ["FaceLiveness"]
-  )
+  # AWS Face Liveness SDK
+spm_dependency(
+  s,
+  url: "https://github.com/aws-amplify/amplify-ui-swift-liveness",
+  requirement: {
+    kind: "upToNextMajorVersion",
+    minimumVersion: "1.4.5"
+  },
+  products: ["FaceLiveness"]
+)
+
+# AWS Amplify Core
+spm_dependency(
+  s,
+  url: "https://github.com/aws-amplify/amplify-swift",
+  requirement: {
+    kind: "upToNextMajorVersion",
+    minimumVersion: "2.58.5"
+  },
+  products: ["AWSPluginsCore"]
+)
+
 
   install_modules_dependencies(s)
 end
