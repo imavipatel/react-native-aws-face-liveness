@@ -1922,7 +1922,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@imavipatel/react-native-aws-face-liveness@workspace:.":
+"@imavipatel/react-native-aws-face-liveness@workspace:*, @imavipatel/react-native-aws-face-liveness@workspace:.":
   version: 0.0.0-use.local
   resolution: "@imavipatel/react-native-aws-face-liveness@workspace:."
   dependencies:
@@ -9773,6 +9773,7 @@ __metadata:
     "@babel/core": "npm:^7.25.2"
     "@babel/preset-env": "npm:^7.25.3"
     "@babel/runtime": "npm:^7.25.0"
+    "@imavipatel/react-native-aws-face-liveness": "workspace:*"
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/cli-platform-android": "npm:20.2.0"
     "@react-native-community/cli-platform-ios": "npm:20.2.0"
