@@ -1,12 +1,14 @@
 {
   "name": "react-native-aws-face-liveness",
   "version": "0.1.0",
-  "description": "react-native-aws-face-liveness react-native-aws-face-liveness react-native-aws-face-liveness",
+  "description": "AWS Face Liveness SDK integration for React Native with native Android and iOS support",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
+  "react-native": "./src/index.ts",
   "exports": {
     ".": {
       "react-native-aws-face-liveness-source": "./src/index.ts",
+      "react-native": "./src/index.ts",
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
@@ -20,6 +22,9 @@
     "cpp",
     "*.podspec",
     "react-native.config.js",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -35,15 +40,26 @@
     "example": "yarn workspace react-native-aws-face-liveness-example",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
     "prepare": "bob build",
-    "typecheck": "tsc",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "test": "jest",
     "release": "release-it --only-version"
   },
   "keywords": [
     "react-native",
+    "react-native-library",
+    "aws",
+    "amazon",
+    "aws-rekognition",
+    "face-liveness",
+    "liveness-detection",
+    "biometric-authentication",
+    "face-verification",
+    "anti-spoofing",
+    "android",
     "ios",
-    "android"
+    "turbo-modules",
+    "react-native-turbo-module"
   ],
   "repository": {
     "type": "git",
