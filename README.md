@@ -1,4 +1,4 @@
-# react-native-aws-face-liveness
+# @imavipatel/react-native-aws-face-liveness
 
 A React Native TurboModule for integrating **AWS Amplify Face Liveness** into Android and iOS applications.
 
@@ -29,7 +29,7 @@ The library provides a JavaScript API to configure temporary AWS credentials, la
 Install the package in your React Native project:
 
 ```sh
-npm install react-native-aws-face-liveness
+npm install @imavipatel/react-native-aws-face-liveness
 ```
 
 For iOS, install CocoaPods dependencies after the iOS implementation and its native dependencies are ready:
@@ -64,7 +64,7 @@ import {
   clearAwsAuthCredentials,
   startLiveness,
   cancelLiveness,
-} from 'react-native-aws-face-liveness';
+} from '@imavipatel/react-native-aws-face-liveness';
 ```
 
 ### 2. Set temporary AWS credentials
@@ -107,7 +107,7 @@ The `startLiveness()` promise resolves when the native SDK reports successful co
 ### 4. Cancel a session
 
 ```ts
-import { cancelLiveness } from 'react-native-aws-face-liveness';
+import { cancelLiveness } from '@imavipatel/react-native-aws-face-liveness';
 
 await cancelLiveness();
 ```
@@ -117,7 +117,7 @@ Cancellation rejects the active `startLiveness()` promise with the `USER_CANCELL
 ### 5. Clear credentials
 
 ```ts
-import { clearAwsAuthCredentials } from 'react-native-aws-face-liveness';
+import { clearAwsAuthCredentials } from '@imavipatel/react-native-aws-face-liveness';
 
 clearAwsAuthCredentials();
 ```

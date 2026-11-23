@@ -15,7 +15,7 @@ import {
   clearAwsAuthCredentials,
   startLiveness,
   cancelLiveness,
-} from 'react-native-aws-face-liveness';
+} from '@imavipatel/react-native-aws-face-liveness';
 
 function App() {
   const [loading, setLoading] = useState(false);

@@ -1,5 +1,5 @@
 {
-  "name": "react-native-aws-face-liveness",
+  "name": "@imavipatel/react-native-aws-face-liveness",
   "version": "0.1.0",
   "description": "AWS Face Liveness SDK integration for React Native with native Android and iOS support",
   "main": "./lib/module/index.js",
