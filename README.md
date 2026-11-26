@@ -4,8 +4,6 @@ A React Native TurboModule for integrating **AWS Amplify Face Liveness** into An
 
 The library provides a JavaScript API to configure temporary AWS credentials, launch the native face liveness experience, and handle verification results.
 
-> **Status:** Android implementation is under development and testing. iOS integration is not yet finalized.
-
 ## Features
 
 - Native Android Face Liveness UI powered by AWS Amplify.
@@ -16,13 +14,21 @@ The library provides a JavaScript API to configure temporary AWS credentials, la
 - Structured session results and error codes.
 - TypeScript type definitions.
 
+## Platform Support
+
+| Platform                  | Support      |
+| ------------------------- | ------------ |
+| Android                   | ✅ Completed |
+| iOS                       | ✅ Completed |
+| React Native TurboModules | ✅ Supported |
+| TypeScript                | ✅ Supported |
+
 ## Requirements
 
 - React Native `0.88.0` or a compatible version.
 - Node.js `22.11.0` or newer.
 - Android development environment configured for your React Native version.
 - An AWS backend that creates Face Liveness sessions and provides temporary AWS credentials.
-- iOS native integration is required before using this library on iOS.
 
 ## Installation
 
@@ -32,13 +38,37 @@ Install the package in your React Native project:
 npm install @imavipatel/react-native-aws-face-liveness
 ```
 
-For iOS, install CocoaPods dependencies after the iOS implementation and its native dependencies are ready:
+Or using Yarn:
 
-```sh
+```bash
+yarn add @imavipatel/react-native-aws-face-liveness
+```
+
+### iOS Setup
+
+Install CocoaPods dependencies:
+
+```bash
 cd ios
 pod install
 cd ..
 ```
+
+Then rebuild your iOS application:
+
+```bash
+npx react-native run-ios
+```
+
+### Android Setup
+
+Rebuild your Android application:
+
+```bash
+npx react-native run-android
+```
+
+The library handles the native integration and camera permission flow. Ensure your application has the required Android camera permission configuration.
 
 ## AWS setup
 
@@ -130,12 +160,12 @@ Call this when temporary credentials should no longer be retained by the native 
 
 Stores temporary AWS credentials for use by the native SDK.
 
-| Property | Type | Description |
-|---|---|---|
-| `accessKeyId` | `string` | Temporary AWS access key ID |
-| `secretAccessKey` | `string` | Temporary AWS secret access key |
-| `sessionToken` | `string` | Temporary AWS session token |
-| `expiration` | `number` | Expiration timestamp in milliseconds |
+| Property          | Type     | Description                          |
+| ----------------- | -------- | ------------------------------------ |
+| `accessKeyId`     | `string` | Temporary AWS access key ID          |
+| `secretAccessKey` | `string` | Temporary AWS secret access key      |
+| `sessionToken`    | `string` | Temporary AWS session token          |
+| `expiration`      | `number` | Expiration timestamp in milliseconds |
 
 Returns a promise that resolves when the native module accepts the credentials.
 
@@ -143,10 +173,10 @@ Returns a promise that resolves when the native module accepts the credentials.
 
 Starts the native Face Liveness experience.
 
-| Property | Type | Description |
-|---|---|---|
+| Property    | Type     | Description                         |
+| ----------- | -------- | ----------------------------------- |
 | `sessionId` | `string` | Session ID created by your backend |
-| `region` | `string` | AWS region used for the session |
+| `region`    | `string` | AWS region used for the session    |
 
 Returns a promise resolving to:
 
@@ -169,17 +199,17 @@ Clears the temporary credentials held by the native module.
 
 The library defines these error codes:
 
-| Error code | Meaning |
-|---|---|
-| `USER_CANCELLED` | The user cancelled the session |
-| `CAMERA_PERMISSION_DENIED` | Camera permission was denied |
-| `INVALID_CONFIGURATION` | Required configuration is missing or invalid |
-| `CREDENTIALS_EXPIRED` | Credentials have expired |
-| `NETWORK_ERROR` | A network request failed |
-| `SESSION_ERROR` | The liveness session encountered an error |
-| `SDK_ERROR` | An error occurred in the native SDK |
-| `BUSY` | Another liveness session is already active |
-| `UNSUPPORTED_PLATFORM` | The current platform is unsupported |
+| Error code                 | Meaning                                      |
+| -------------------------- | -------------------------------------------- |
+| `USER_CANCELLED`           | The user cancelled the session               |
+| `CAMERA_PERMISSION_DENIED` | Camera permission was denied                 |
+| `INVALID_CONFIGURATION`    | Required configuration is missing or invalid |
+| `CREDENTIALS_EXPIRED`      | Credentials have expired                     |
+| `NETWORK_ERROR`            | A network request failed                     |
+| `SESSION_ERROR`            | The liveness session encountered an error    |
+| `SDK_ERROR`                | An error occurred in the native SDK          |
+| `BUSY`                     | Another liveness session is already active   |
+| `UNSUPPORTED_PLATFORM`     | The current platform is unsupported          |
 
 The exact error code depends on how the native platform maps SDK errors. Always handle promise rejections in application code.
 
@@ -196,6 +226,24 @@ Ensure your Android project:
 - Runs on a supported Android device or emulator with camera access.
 
 The library requests camera permission before displaying the liveness experience.
+
+## iOS Configuration
+
+The library includes native iOS integration for AWS Amplify Face Liveness.
+
+Ensure your iOS project:
+
+- Uses a compatible Xcode version.
+- Has CocoaPods dependencies installed.
+- Uses an iOS deployment target compatible with the AWS Amplify SDK dependencies.
+- Has camera permission configured in `Info.plist`.
+
+Add the following camera usage description to your application's `Info.plist` if it is not already present:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Camera access is required for face liveness verification.</string>
+```
 
 ## Example project
 
