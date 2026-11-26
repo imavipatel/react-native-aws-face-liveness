@@ -35,16 +35,5 @@ spm_dependency(
   products: ["FaceLiveness"]
 )
 
-# # AWS Amplify Core
-# spm_dependency(
-#   s,
-#   url: "https://github.com/aws-amplify/amplify-swift",
-#   requirement: {
-#     kind: "exactVersion",
-#     version: "2.51.5"
-#   },
-#   products: ["AWSPluginsCore"]
-# )
-
   install_modules_dependencies(s)
 end
